@@ -14,4 +14,5 @@ urlpatterns = [
     path('bancos/novo/', views.adicionar_banco, name='adicionar_banco'),
     path('bancos/<int:pk>/saldo/', views.editar_saldo_banco, name='editar_saldo_banco'),
     path('bancos/<int:pk>/excluir/', views.excluir_banco, name='excluir_banco'),
+    path('custos/limpar-pagos/', views.limpar_custos_pagos, name='limpar_custos_pagos'),
 ]

@@ -61,6 +61,13 @@
     .semaforo.verde { background: #2E9E5B; }
     .semaforo.amarelo { background: #D9A82E; }
     .semaforo.vermelho { background: #C63B3B; }
+    .cartao-saldo .nota { font-size: 0.75rem; color: #667; margin-top: 0.25rem; }
+    .form-limpar { margin-top: 0.5rem; }
+    .limpar {
+        background: none; border: none; padding: 0; cursor: pointer;
+        color: #C63B3B; font-size: 0.8rem; font-weight: 600; font-family: inherit;
+    }
+    .limpar:hover { text-decoration: underline; }
 </style>
 {% endblock %}
 
@@ -75,10 +82,20 @@
             <a class="detalhes" href="{% url 'empresas:bancos' %}">Ver detalhes →</a>
         </div>
 
-        <div class="cartao-saldo">
+       <div class="cartao-saldo">
             <div class="rotulo">Custos do mês</div>
             <div class="valor">R$ {{ custo_mensal|floatformat:2 }}</div>
+            {% if pago_no_mes %}
+            <div class="nota">inclui R$ {{ pago_no_mes|floatformat:2 }} já pagos</div>
+            {% endif %}
             <a class="detalhes" href="{% url 'empresas:custos' %}">Ver detalhes →</a>
+            {% if pago_no_mes %}
+            <form method="post" action="{% url 'empresas:limpar_custos_pagos' %}" class="form-limpar"
+                  onsubmit="return confirm('Remover os custos já pagos do total do mês? Eles continuam no histórico de Custos Pagos.');">
+                {% csrf_token %}
+                <button type="submit" class="limpar">Limpar valores pagos</button>
+            </form>
+         {% endif %}
         </div>
 
         <div class="cartao-saldo">

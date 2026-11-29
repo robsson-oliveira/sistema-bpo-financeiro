@@ -31,6 +31,7 @@ def dashboard(request):
         "empresa": empresa,
         "saldo_total": empresa.saldo_total_contas(),
         "custo_mensal": empresa.custo_mensal_total(),
+        "pago_no_mes": empresa.custo_pago_no_mes(),
         "cor_caixa": empresa.cor_caixa(),
     }
     return render(request, "empresas/dashboard.html", contexto)
@@ -127,6 +128,21 @@ def excluir_custos_bulk(request):
             pk__in=ids_selecionados(request), empresa__usuario=request.user
         ).delete()
     return redirect("empresas:custos")
+
+@login_required
+def limpar_custos_pagos(request):
+    if request.method == "POST":
+        empresa = obter_empresa(request.user)
+        quantidade = empresa.custos.filter(status="pago", fechado=False).update(fechado=True)
+        if quantidade:
+            messages.success(
+                request,
+                f"{quantidade} custo(s) pago(s) removido(s) do total do mês. "
+                "Eles continuam no histórico de Custos Pagos.",
+            )
+        else:
+            messages.info(request, "Não há custos pagos para limpar.")
+    return redirect("empresas:dashboard")
 
 
 # ---------- Bancos (Saldo total) ----------

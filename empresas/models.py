@@ -13,7 +13,12 @@ class PerfilEmpresa(models.Model):
 
     def custo_mensal_total(self):
         return self.custos.filter(
-            status__in=["pendente", "pago"]
+            status__in=["pendente", "pago"], fechado=False
+        ).aggregate(total=models.Sum("valor"))["total"] or 0
+
+    def custo_pago_no_mes(self):
+        return self.custos.filter(
+            status="pago", fechado=False
         ).aggregate(total=models.Sum("valor"))["total"] or 0
 
     def cor_caixa(self):
@@ -73,6 +78,8 @@ class CustoEmpresa(models.Model):
         blank=True,
         related_name="custos_pagos",
     )
+    # True = custo pago que foi "limpo" do total do mes (continua no historico)
+    fechado = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["vencimento"]
