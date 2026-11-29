@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block title %}Saldo total — FinFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .painel { max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem; }
+    .painel-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .painel h1 { font-family: var(--fonte-titulo); font-size: 1.6rem; }
+    .botoes-topo { display: flex; gap: 0.75rem; }
+    .botao-marca, .botao-secundario {
+        padding: 0.6rem 1.2rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+        border: none; cursor: pointer; display: inline-block;
+    }
+    .botao-marca { background: var(--cor-marca); color: var(--cor-texto-claro); }
+    .botao-marca:hover { background: var(--cor-marca-hover); }
+    .botao-secundario { background: var(--cor-papel); color: var(--cor-texto-escuro); }
+
+    .resumo {
+        display: flex; justify-content: space-between; align-items: center;
+        background: var(--cor-papel); color: var(--cor-texto-escuro);
+        border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;
+    }
+    .resumo .rotulo { font-size: 0.85rem; color: #667; }
+    .resumo .valor { font-family: var(--fonte-numero); font-variant-numeric: tabular-nums; font-size: 1.6rem; font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--cor-papel); border-radius: 8px; }
+    table tr:first-child th:first-child { border-top-left-radius: 8px; }
+    table tr:first-child th:last-child { border-top-right-radius: 8px; }
+    table tr:last-child td:first-child { border-bottom-left-radius: 8px; }
+    table tr:last-child td:last-child { border-bottom-right-radius: 8px; }
+    th, td { padding: 0.75rem 1rem; text-align: left; color: var(--cor-texto-escuro); }
+    th { font-size: 0.8rem; color: #667; border-bottom: 1px solid #ddd; }
+
+    .form-saldo { display: flex; gap: 0.5rem; align-items: center; }
+    .form-saldo input {
+        width: 160px; padding: 0.45rem 0.6rem; border-radius: 6px;
+        border: 1px solid #d8d3c6; background: #fff;
+        font-family: var(--fonte-numero); font-variant-numeric: tabular-nums;
+    }
+    .btn-pequeno { padding: 0.45rem 0.8rem; border-radius: 6px; font-weight: 600; font-size: 0.8rem; cursor: pointer; }
+    .btn-salvar { background: var(--cor-marca); color: var(--cor-texto-claro); border: none; }
+    .btn-excluir { background: transparent; color: #C63B3B; border: 1px solid #C63B3B; }
+    .vazio { text-align: center; padding: 2.5rem 1rem; color: #667; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="painel">
+    <div class="painel-topo">
+        <h1>Saldo total</h1>
+        <div class="botoes-topo">
+            <a class="botao-secundario" href="{% url 'empresas:dashboard' %}">← Voltar</a>
+            <a class="botao-marca" href="{% url 'empresas:adicionar_banco' %}">+ Inserir banco</a>
+        </div>
+    </div>
+
+    <div class="resumo">
+        <span class="rotulo">Soma de todos os bancos</span>
+        <span class="valor">R$ {{ saldo_total|floatformat:2 }}</span>
+    </div>
+
+    <table>
+        <tr><th>Banco</th><th>Saldo</th><th></th></tr>
+        {% for banco in bancos %}
+        <tr>
+            <td>{{ banco.banco }}</td>
+            <td>
+                <form method="post" action="{% url 'empresas:editar_saldo_banco' banco.id %}" class="form-saldo">
+                    {% csrf_token %}
+                    <input type="number" name="saldo_atual" step="0.01" value="{{ banco.saldo_atual|unlocalize }}" required>
+                    <button type="submit" class="btn-pequeno btn-salvar">Salvar</button>
+                </form>
+            </td>
+            <td>
+                <form method="post" action="{% url 'empresas:excluir_banco' banco.id %}"
+                      onsubmit="return confirm('Excluir o banco {{ banco.banco|escapejs }}?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-pequeno btn-excluir">Excluir</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3" class="vazio">
+                Nenhum banco inserido ainda.<br><br>
+                <a class="botao-marca" href="{% url 'empresas:adicionar_banco' %}">+ Inserir banco</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

@@ -2,6 +2,7 @@ from datetime import date
 from django.db import models
 from django.contrib.auth.models import User
 
+
 class PerfilEmpresa(models.Model):
     usuario = models.OneToOneField(User, on_delete=models.CASCADE, related_name="perfil_empresa")
     cnpj = models.CharField(max_length=14, unique=True)
@@ -17,7 +18,7 @@ class PerfilEmpresa(models.Model):
 
     def cor_caixa(self):
         saldo_total = self.saldo_total_contas()
-        custo_mensal = self.custo_mensal_total() or 1
+        custo_mensal = self.custo_mensal_total() or 1  # evita divisao por zero
 
         multiplo = saldo_total / custo_mensal
 
@@ -33,19 +34,18 @@ class PerfilEmpresa(models.Model):
 
 
 class ContaBancariaEmpresa(models.Model):
-    BANCO_CHOICES = [
-        ("nubank", "Nubank"),
-        ("bb", "Banco do Brasil"),
-        ("itau", "Itaú"),
-    ]
     empresa = models.ForeignKey(PerfilEmpresa, on_delete=models.CASCADE, related_name="contas")
-    banco = models.CharField(max_length=20, choices=BANCO_CHOICES)
-    pluggy_account_id = models.CharField(max_length=100, unique=True)
+    banco = models.CharField(max_length=50)
+    pluggy_account_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
     saldo_atual = models.DecimalField(max_digits=14, decimal_places=2, default=0)
     atualizado_em = models.DateTimeField(auto_now=True)
 
     class Meta:
         unique_together = ("empresa", "banco")
+        ordering = ["banco"]
+
+    def __str__(self):
+        return self.banco
 
 
 class CustoEmpresa(models.Model):
@@ -66,6 +66,13 @@ class CustoEmpresa(models.Model):
     valor = models.DecimalField(max_digits=12, decimal_places=2)
     vencimento = models.DateField()
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pendente")
+    banco_pagamento = models.ForeignKey(
+        ContaBancariaEmpresa,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="custos_pagos",
+    )
 
     class Meta:
         ordering = ["vencimento"]
@@ -81,3 +88,6 @@ class CustoEmpresa(models.Model):
             return "amarelo"
         else:
             return "vermelho"
+
+    def __str__(self):
+        return self.descricao

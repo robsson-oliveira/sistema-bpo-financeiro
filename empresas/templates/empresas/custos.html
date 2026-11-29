@@ -4,7 +4,7 @@
 
 {% block extra_css %}
 <style>
-    .painel { max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem; }
+    .painel { max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem; }
     .painel-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
     .painel h1 { font-family: var(--fonte-titulo); font-size: 1.6rem; }
     .botoes-topo { display: flex; gap: 0.75rem; }
@@ -21,6 +21,8 @@
         display: none;
         align-items: center;
         justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
         background: var(--cor-papel);
         color: var(--cor-texto-escuro);
         padding: 0.75rem 1.25rem;
@@ -29,7 +31,12 @@
     }
     .barra-selecao.ativa { display: flex; }
     .barra-selecao .contagem { font-size: 0.9rem; font-weight: 600; }
-    .barra-selecao .acoes { display: flex; gap: 0.6rem; }
+    .barra-selecao .acoes { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+    .barra-selecao select {
+        padding: 0.55rem 0.6rem; border-radius: 8px; border: 1px solid #d8d3c6;
+        background: #fff; font-family: var(--fonte-corpo); font-size: 0.85rem; color: var(--cor-texto-escuro);
+    }
+    .aviso-banco { font-size: 0.8rem; color: var(--cor-marca); font-weight: 600; }
 
     table { width: 100%; border-collapse: collapse; background: var(--cor-papel); border-radius: 8px; }
     table tr:first-child th:first-child { border-top-left-radius: 8px; }
@@ -65,8 +72,19 @@
         <div class="barra-selecao" id="barra-selecao">
             <span class="contagem" id="contagem-selecionados">0 selecionadas</span>
             <div class="acoes">
+                {% if bancos %}
+                <select name="banco" id="banco-pagamento">
+                    <option value="">Pagar com…</option>
+                    {% for banco in bancos %}
+                    <option value="{{ banco.id }}" data-nome="{{ banco.banco }}">{{ banco.banco }} — R$ {{ banco.saldo_atual|floatformat:2 }}</option>
+                    {% endfor %}
+                </select>
+                {% else %}
+                <a class="aviso-banco" href="{% url 'empresas:bancos' %}">Cadastre um banco para pagar →</a>
+                {% endif %}
+
                 <button type="submit" formaction="{% url 'empresas:marcar_custos_pagos_bulk' %}"
-                        class="botao-marca" onclick="return confirm('Confirmar pagamento dos custos selecionados?');">
+                        class="botao-marca" onclick="return confirmarPagamento();">
                     Marcar como pagos
                 </button>
                 <button type="submit" formaction="{% url 'empresas:excluir_custos_bulk' %}"
@@ -108,5 +126,15 @@ function atualizarBarra() {
 }
 
 checkboxes.forEach(chk => chk.addEventListener('change', atualizarBarra));
+
+function confirmarPagamento() {
+    const select = document.getElementById('banco-pagamento');
+    if (!select || !select.value) {
+        alert('Selecione de qual banco saiu o dinheiro.');
+        return false;
+    }
+    const nome = select.options[select.selectedIndex].dataset.nome;
+    return confirm('Confirmar pagamento? O valor será descontado do saldo de ' + nome + '.');
+}
 </script>
 {% endblock %}

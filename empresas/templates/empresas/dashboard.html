@@ -72,6 +72,7 @@
         <div class="cartao-saldo">
             <div class="rotulo">Saldo total (todas as contas)</div>
             <div class="valor">R$ {{ saldo_total|floatformat:2 }}</div>
+            <a class="detalhes" href="{% url 'empresas:bancos' %}">Ver detalhes →</a>
         </div>
 
         <div class="cartao-saldo">
